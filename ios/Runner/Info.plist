@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-</dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Voz Matrix necesita el micrófono para capturar los intentos de pronunciación del niño.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Voz Matrix usa reconocimiento de voz para analizar qué intenta decir el niño.</string>
+	</dict>
 </plist>
