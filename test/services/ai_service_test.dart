@@ -3,13 +3,13 @@ import 'package:mi_app/services/ai_service.dart';
 
 void main() {
   group('AiService.buildRequestBody', () {
-    test('incluye el modelo correcto', () {
+    test('tiene estructura contents/parts de Gemini', () {
       final body = AiService.buildRequestBody(
         targetWord: 'Mamá',
         attemptedText: 'mama',
       );
-      expect(body['model'], isA<String>());
-      expect((body['model'] as String).contains('claude'), isTrue);
+      expect(body['contents'], isA<List>());
+      expect(body['contents'][0]['parts'], isA<List>());
     });
 
     test('incluye la palabra objetivo en el mensaje', () {
@@ -17,17 +17,17 @@ void main() {
         targetWord: 'Agua',
         attemptedText: 'agwa',
       );
-      final content = body['messages'][0]['content'] as String;
-      expect(content.contains('Agua'), isTrue);
-      expect(content.contains('agwa'), isTrue);
+      final text = body['contents'][0]['parts'][0]['text'] as String;
+      expect(text.contains('Agua'), isTrue);
+      expect(text.contains('agwa'), isTrue);
     });
 
-    test('respeta max_tokens 150', () {
+    test('respeta maxOutputTokens 150', () {
       final body = AiService.buildRequestBody(
         targetWord: 'Hola',
         attemptedText: 'ola',
       );
-      expect(body['max_tokens'], 150);
+      expect(body['generationConfig']['maxOutputTokens'], 150);
     });
   });
 }

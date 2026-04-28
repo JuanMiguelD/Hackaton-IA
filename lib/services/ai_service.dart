@@ -8,19 +8,21 @@ class AiService {
     required String attemptedText,
   }) {
     return {
-      'model': ApiConfig.claudeModel,
-      'max_tokens': 150,
-      'messages': [
+      'contents': [
         {
-          'role': 'user',
-          'content': 'Eres un terapeuta del habla que ayuda a niños con discapacidad auditiva. '
-              'El niño intentó decir: "$targetWord". '
-              'El sistema de voz detectó: "$attemptedText". '
-              'Responde en máximo 2 oraciones en español. '
-              'Indica primero qué tan cerca estuvo el intento (porcentaje 0-100%). '
-              'Luego da un consejo breve y alentador.',
+          'parts': [
+            {
+              'text': 'Eres un terapeuta del habla que ayuda a niños con discapacidad auditiva. '
+                  'El niño intentó decir: "$targetWord". '
+                  'El sistema de voz detectó: "$attemptedText". '
+                  'Responde en máximo 2 oraciones en español. '
+                  'Indica primero qué tan cerca estuvo el intento (porcentaje 0-100%). '
+                  'Luego da un consejo breve y alentador.',
+            }
+          ]
         }
       ],
+      'generationConfig': {'maxOutputTokens': 150},
     };
   }
 
@@ -29,13 +31,13 @@ class AiService {
     required String attemptedText,
   }) async {
     try {
+      final url = Uri.parse(
+        'https://generativelanguage.googleapis.com/v1beta/models/'
+        '${ApiConfig.geminiModel}:generateContent?key=${ApiConfig.geminiApiKey}',
+      );
       final response = await http.post(
-        Uri.parse('https://api.anthropic.com/v1/messages'),
-        headers: {
-          'x-api-key': ApiConfig.claudeApiKey,
-          'anthropic-version': '2023-06-01',
-          'content-type': 'application/json',
-        },
+        url,
+        headers: {'content-type': 'application/json'},
         body: jsonEncode(buildRequestBody(
           targetWord: targetWord,
           attemptedText: attemptedText,
@@ -43,8 +45,7 @@ class AiService {
       );
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
-        final content = data['content'] as List<dynamic>;
-        return (content[0] as Map<String, dynamic>)['text'] as String;
+        return data['candidates'][0]['content']['parts'][0]['text'] as String;
       }
       return '¡Buen intento! Sigue practicando con "$targetWord".';
     } catch (_) {

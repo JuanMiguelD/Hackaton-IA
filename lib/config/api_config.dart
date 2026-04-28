@@ -1,4 +1,4 @@
 class ApiConfig {
-  static const String claudeApiKey = 'TU_API_KEY_AQUI';
-  static const String claudeModel = 'claude-haiku-4-5-20251001';
+  static const String geminiApiKey = 'TU_GEMINI_API_KEY';
+  static const String geminiModel = 'gemini-2.0-flash';
 }
