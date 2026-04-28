@@ -43,26 +43,32 @@ class AnalysisProvider extends ChangeNotifier {
       notifyListeners();
     });
 
-    final initialized = await _audioService.initialize();
-    if (!initialized) {
-      await _finishAnalysis(recognizedText: '');
-      return;
-    }
+    try {
+      final initialized = await _audioService.initialize();
+      if (!initialized) {
+        await _finishAnalysis(recognizedText: '');
+        return;
+      }
 
-    await _audioService.startListening(
-      onResult: (words) {
-        if (!_resultReceived) {
-          _resultReceived = true;
-          _finishAnalysis(recognizedText: words);
-        }
-      },
-    );
+      await _audioService.startListening(
+        onResult: (words) {
+          if (!_resultReceived) {
+            _resultReceived = true;
+            unawaited(_finishAnalysis(recognizedText: words));
+          }
+        },
+      );
 
-    await Future.delayed(const Duration(seconds: 7));
-    if (isAnalyzing && !_resultReceived) {
-      _resultReceived = true;
-      await _audioService.stopListening();
-      await _finishAnalysis(recognizedText: '');
+      await Future.delayed(const Duration(seconds: 7));
+      if (isAnalyzing && !_resultReceived) {
+        _resultReceived = true;
+        await _audioService.stopListening();
+        await _finishAnalysis(recognizedText: '');
+      }
+    } catch (_) {
+      if (isAnalyzing) {
+        await _finishAnalysis(recognizedText: '');
+      }
     }
   }
 

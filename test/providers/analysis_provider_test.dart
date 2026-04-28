@@ -1,3 +1,4 @@
+import 'dart:async' show unawaited;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mi_app/models/word_attempt.dart';
 import 'package:mi_app/providers/analysis_provider.dart';
@@ -70,7 +71,7 @@ void main() {
         audioService: _FakeAudioService(),
         aiService: _FakeAiService(),
       );
-      provider.startAnalysis();
+      unawaited(provider.startAnalysis());
       expect(provider.isAnalyzing, true);
       provider.dispose();
     });
