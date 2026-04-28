@@ -1,3 +1,4 @@
+import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/analysis_provider.dart';
@@ -34,7 +35,61 @@ class AnalysisScreen extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+
+              // Selector de palabra objetivo
+              SizedBox(
+                height: 36,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: provider.practiceWords.length,
+                  itemBuilder: (context, index) {
+                    final word = provider.practiceWords[index];
+                    final isSelected = word == provider.targetWord;
+                    return GestureDetector(
+                      onTap: () => provider.setTargetWord(word),
+                      child: Container(
+                        margin: const EdgeInsets.only(right: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        decoration: BoxDecoration(
+                          color: isSelected ? Colors.cyanAccent : Colors.white10,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: isSelected ? Colors.cyanAccent : Colors.white24,
+                          ),
+                        ),
+                        child: Center(
+                          child: Text(
+                            word,
+                            style: TextStyle(
+                              color: isSelected ? Colors.black : Colors.white70,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Indicador de palabra actual
+              Text(
+                'PRACTICA: ${provider.targetWord.toUpperCase()}',
+                style: const TextStyle(
+                  color: Colors.cyanAccent,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1,
+                ),
+              ),
+
+              const SizedBox(height: 10),
+
+              // Visualización cámara / escucha
               Expanded(
                 flex: 3,
                 child: Container(
@@ -49,21 +104,37 @@ class AnalysisScreen extends StatelessWidget {
                     alignment: Alignment.center,
                     children: [
                       Icon(
-                        Icons.face_unlock_outlined,
+                        provider.isAnalyzing
+                            ? Icons.graphic_eq
+                            : Icons.face_unlock_outlined,
                         size: 80,
                         color: provider.isAnalyzing
                             ? Colors.cyanAccent
                             : Colors.white24,
                       ),
                       if (provider.isAnalyzing)
-                        const CircularProgressIndicator(color: Colors.cyanAccent),
+                        const Positioned(
+                          bottom: 16,
+                          child: Text(
+                            'ESCUCHANDO...',
+                            style: TextStyle(
+                              color: Colors.cyanAccent,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 2,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
               ),
+
               const SizedBox(height: 15),
               VibrationMonitor(level: provider.vibrationLevel),
               const SizedBox(height: 15),
+
+              // Resultado
               Expanded(
                 flex: 3,
                 child: Container(
@@ -77,8 +148,9 @@ class AnalysisScreen extends StatelessWidget {
                     children: [
                       Text(
                         provider.detectedText,
+                        textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontSize: 36,
+                          fontSize: 32,
                           fontWeight: FontWeight.w900,
                           color: Color(0xFF1A237E),
                         ),
@@ -93,6 +165,7 @@ class AnalysisScreen extends StatelessWidget {
                   ),
                 ),
               ),
+
               const SizedBox(height: 15),
               const Text(
                 'LOGROS DE HOY',
@@ -113,8 +186,10 @@ class AnalysisScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
+
+              // Botón principal
               GestureDetector(
-                onTapDown: (_) => provider.startAnalysis(),
+                onTapDown: (_) => unawaited(provider.startAnalysis()),
                 child: Container(
                   height: 70,
                   decoration: BoxDecoration(
